@@ -1,0 +1,13 @@
+<evaluation>
+  <!-- Run against a fresh demo state; all questions use only list/status tools. -->
+  <qa_pair><question>Which car owns the confirmed booking associated with the thread containing the pickup-location question?</question><answer>demo-car</answer></qa_pair>
+  <qa_pair><question>How many guest messages across the booking and enquiry threads exist before any demo action?</question><answer>2</answer></qa_pair>
+  <qa_pair><question>Which thread has a guest availability question but no booking ID?</question><answer>demo-enquiry</answer></qa_pair>
+  <qa_pair><question>Find the booking related to the pickup question and calculate its duration in hours.</question><answer>24</answer></qa_pair>
+  <qa_pair><question>Compare the two initial guest messages. Which thread contains the earlier one?</question><answer>demo-enquiry</answer></qa_pair>
+  <qa_pair><question>How many hours separate the two initial guest messages?</question><answer>1</answer></qa_pair>
+  <qa_pair><question>Find the car connected to the open enquiry. How many availability blocks does it initially have?</question><answer>0</answer></qa_pair>
+  <qa_pair><question>Find the booking associated with the pickup question. What is its state?</question><answer>confirmed</answer></qa_pair>
+  <qa_pair><question>Read status and discover tools. Can an MCP tool grant approval to a draft?</question><answer>No</answer></qa_pair>
+  <qa_pair><question>Inspect both initial threads and their messages. How many distinct cars do they concern?</question><answer>1</answer></qa_pair>
+</evaluation>

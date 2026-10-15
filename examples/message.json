@@ -1,0 +1,6 @@
+{
+  "kind": "send_message",
+  "thread_id": "demo-trip",
+  "body": "Your pickup instructions are ready. Please confirm your pickup time.",
+  "idempotency_key": "demo-pickup-reminder-001"
+}

@@ -1,0 +1,35 @@
+{
+  "manifest_version": "0.3",
+  "name": "drivelah-host-mcp",
+  "display_name": "Drive lah Host (Preview)",
+  "version": "0.2.0-rc2",
+  "description": "Read-first host tools with encrypted Windows sign-in. Live integration remains unverified.",
+  "author": {
+    "name": "Nasdin"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nasdin/drivelah-host-mcp"
+  },
+  "license": "MIT",
+  "privacy_policies": [
+    "https://www.drivelah.sg/privacy-policy"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "drivelah-host.exe",
+    "mcp_config": {
+      "command": "${__dirname}/drivelah-host.exe",
+      "args": [
+        "--enable-live-reads",
+        "mcp"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  },
+  "tools_generated": true
+}

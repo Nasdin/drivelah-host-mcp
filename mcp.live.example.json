@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "drivelah-host": {
+      "command": "C:/replace-with-your-folder/drivelah-host-windows-amd64.exe",
+      "args": ["--mode", "live", "--enable-live-reads", "mcp"]
+    }
+  }
+}

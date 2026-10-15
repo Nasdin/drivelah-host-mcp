@@ -1,0 +1,6 @@
+{
+  "kind": "send_message",
+  "thread_id": "demo-enquiry",
+  "body": "Thanks for your enquiry. What pickup and return times would you like?",
+  "idempotency_key": "demo-enquiry-reply-001"
+}
