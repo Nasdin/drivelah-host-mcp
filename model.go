@@ -79,13 +79,14 @@ type State struct {
 	Audit    []Event          `json:"audit"`
 }
 type App struct {
-	Mode           string
-	Dir            string
-	AllowWrites    bool
-	LiveReads      bool
-	AcceptanceTest bool
-	live           *LiveClient
-	mu             sync.Mutex
+	Mode                string
+	Dir                 string
+	AllowWrites         bool
+	LiveReads           bool
+	AcceptanceTest      bool
+	ChatCalendarListing string
+	live                *LiveClient
+	mu                  sync.Mutex
 }
 
 func token() string {
@@ -280,10 +281,13 @@ func (a *App) previewContext(ctx context.Context, x Action) (any, error) {
 	})
 }
 func (a *App) approve(id, expected string) (any, error) {
+	return a.approveWithSource(id, expected, "human_approved")
+}
+func (a *App) approveWithSource(id, expected, source string) (any, error) {
 	if a.Mode == "live" {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
-		return a.journal().Approve(ctx, id, expected)
+		return a.journal().approveWithSource(ctx, id, expected, source)
 	}
 	return a.transaction(func(s *State) (any, bool, error) {
 		d, ok := s.Drafts[id]
@@ -301,7 +305,7 @@ func (a *App) approve(id, expected string) (any, error) {
 		}
 		d.State = "approved"
 		s.Drafts[id] = d
-		event(s, d, "human_approved")
+		event(s, d, source)
 		return d, true, nil
 	})
 }
@@ -336,7 +340,7 @@ func (a *App) executeContext(ctx context.Context, id string) (any, error) {
 			return d, false, nil
 		}
 		if d.State != "approved" {
-			return nil, false, errors.New("explicit human approval required: use the interactive approve command")
+			return nil, false, errors.New("explicit human approval required")
 		}
 		if e := fresh(s, d); e != nil {
 			return nil, false, e

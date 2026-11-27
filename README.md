@@ -33,7 +33,7 @@ MCP results never contain credentials. The setup window saves only after authent
 
 Twelve tools: status; list bookings, threads, enquiries, messages, blocks and audit records; raw live read query; preview action; get draft; execute approved; reconcile uncertain actions. Receiving messages means polling reads, not push notifications. No scheduler/email reader is installed.
 
-Normal operation is read-only. Messages and calendar changes require preview, interactive human approval, expiry/state checks and explicit write opt-in. This preview additionally gates live execution behind controlled acceptance-test mode. Do not enable that in ordinary AI configuration.
+Normal operation is read-only. Writes require an exact preview, explicit owner approval, fresh-state checks and write opt-in. Guest messages and removing blocks still require interactive terminal approval. A trusted local host can accept a direct owner chat instruction for date blocks or a weekday-only schedule on one configured listing. This preview additionally gates live execution behind controlled acceptance-test mode; do not enable it in ordinary AI configuration.
 
 Try safely with synthetic data by changing MCP arguments to `--mode demo mcp`, or run:
 

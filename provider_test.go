@@ -23,6 +23,10 @@ type providerFixture struct {
 	sends, notifications, creates, deletes int
 	uncertain                              bool
 	booked                                 bool
+	plan                                   any
+	planWrites                             int
+	planLostResponse                       bool
+	planIgnoreWrite                        bool
 }
 
 func relation(id string) any { return map[string]any{"data": map[string]string{"id": id}} }
@@ -76,7 +80,23 @@ func (f *providerFixture) RoundTrip(r *http.Request) (*http.Response, error) {
 		}
 		return f.reply(map[string]any{"ok": true})
 	case "/v1/api/own_listings/show":
-		return f.reply(map[string]any{"data": resource(testCarID, "ownListing", map[string]any{"title": "Fixture car", "availabilityPlan": map[string]any{"timezone": "Asia/Singapore"}}, map[string]any{"author": relation(testHostID)})})
+		plan := f.plan
+		if plan == nil {
+			plan = map[string]any{"timezone": "Asia/Singapore"}
+		}
+		return f.reply(map[string]any{"data": resource(testCarID, "ownListing", map[string]any{"title": "Fixture car", "availabilityPlan": plan}, map[string]any{"author": relation(testHostID)})})
+	case listingUpdatePath:
+		f.planWrites++
+		if len(payload) != 2 || payload["id"] != testCarID || r.Method != "POST" || r.URL.Host != "flex-api.sharetribe.com" || r.Header.Get("Authorization") != "Bearer fixture-access" {
+			t.Fatal("unexpected weekly update contract")
+		}
+		if !f.planIgnoreWrite {
+			f.plan = payload["availabilityPlan"]
+		}
+		if f.planLostResponse {
+			return nil, errors.New("connection closed after remote commit")
+		}
+		return f.reply(map[string]any{"data": resource(testCarID, "ownListing", nil, nil)})
 	case "/v1/api/availability_exceptions/query":
 		return f.reply(page(f.blocks))
 	case "/v1/api/bookings/query":

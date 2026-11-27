@@ -181,6 +181,9 @@ func (j *Journal) fresh(ctx context.Context, r JournalRecord) error {
 	return nil
 }
 func (j *Journal) Approve(ctx context.Context, id, expected string) (JournalRecord, error) {
+	return j.approveWithSource(ctx, id, expected, "human_approved")
+}
+func (j *Journal) approveWithSource(ctx context.Context, id, expected, source string) (JournalRecord, error) {
 	db, e := j.open()
 	if e != nil {
 		return JournalRecord{}, e
@@ -202,7 +205,7 @@ func (j *Journal) Approve(ctx context.Context, id, expected string) (JournalReco
 	}
 	r.State = "approved"
 	r.ApprovedAt = j.now()
-	e = db.Update(func(tx *bolt.Tx) error { return saveRecord(tx, r, "human_approved", j.now()) })
+	e = db.Update(func(tx *bolt.Tx) error { return saveRecord(tx, r, source, j.now()) })
 	return r, e
 }
 func (j *Journal) Execute(ctx context.Context, id string, enabled bool) (JournalRecord, error) {

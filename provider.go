@@ -198,6 +198,10 @@ func (b *DriveBackend) Inspect(ctx context.Context, x Action) (inspection Inspec
 			}
 			inspection.Scope = "thread:" + x.ThreadID
 			inspection.Review = map[string]any{"account_id": user.ID, "transaction_id": tx.ID, "recipient_id": relationID(tx, "customer"), "message": x.Body, "state": attrString(tx, "state"), "last_transition": attrString(tx, "lastTransition")}
+		case weekdayAction:
+			if e = b.inspectWeekdays(ctx, l, user, x, &inspection, &evidence); e != nil {
+				return e
+			}
 		case "add_block", "remove_block":
 			if !uuidPattern.MatchString(x.CarID) || x.ThreadID != "" || x.Body != "" {
 				return errors.New("valid owned listing ID required; unrelated message fields are rejected")
@@ -282,7 +286,7 @@ func (b *DriveBackend) Inspect(ctx context.Context, x Action) (inspection Inspec
 	return inspection, err
 }
 func (l *LiveClient) mutate(ctx context.Context, origin, path string, payload any, out any) error {
-	allowed := origin == apiOrigin && (path == "/v1/api/messages/send" || path == "/v1/api/availability_exceptions/delete")
+	allowed := origin == apiOrigin && (path == "/v1/api/messages/send" || path == "/v1/api/availability_exceptions/delete" || path == listingUpdatePath)
 	if origin == driveOrigin && (path == "/api/transaction-webhook" || regexp.MustCompile(`^/api/listings/[0-9a-f-]{36}/availability-exceptions$`).MatchString(path)) {
 		allowed = true
 	}
@@ -363,6 +367,20 @@ func (b *DriveBackend) Perform(ctx context.Context, r JournalRecord) (result Pro
 			if e != nil {
 				result.Notification = "unknown; do not resend the message"
 			}
+		case weekdayAction:
+			plan, e := reviewedWeekdayPlan(r)
+			if e != nil {
+				return e
+			}
+			var response apiEnvelope
+			if e = l.mutate(ctx, apiOrigin, listingUpdatePath, map[string]any{"id": x.CarID, "availabilityPlan": plan}, &response); e != nil {
+				return e
+			}
+			var changed apiResource
+			if json.Unmarshal(response.Data, &changed) != nil || changed.ID != x.CarID {
+				return errors.New("listing update result did not confirm the requested listing")
+			}
+			result.ID = changed.ID
 		case "add_block":
 			if key == "" {
 				return errors.New("required Drive lah calendar credential missing")
@@ -449,8 +467,20 @@ func (b *DriveBackend) Reconcile(ctx context.Context, r JournalRecord) (result P
 		if e != nil {
 			return e
 		}
-		if relationID(listing, "author") != user.ID {
+		if listing.ID != x.CarID || relationID(listing, "author") != user.ID {
 			return errors.New("listing ownership changed")
+		}
+		if x.Kind == weekdayAction {
+			want, e := reviewedWeekdayPlan(r)
+			if e != nil {
+				return e
+			}
+			got, _, e := weekdaysOnly(listing.Attributes["availabilityPlan"])
+			if e != nil || !sameWeekPlan(got, want) {
+				return errors.New("weekday schedule readback does not match the approved plan")
+			}
+			result = ProviderResult{ID: x.CarID, Verified: true}
+			return nil
 		}
 		exceptions, e := collect(ctx, l, "/v1/api/availability_exceptions/query", url.Values{"listingId": {x.CarID}, "start": {x.Start.UTC().Format(time.RFC3339)}, "end": {x.End.UTC().Format(time.RFC3339)}})
 		if e != nil {
