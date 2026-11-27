@@ -1,6 +1,6 @@
 # Verification
 
-Version 0.2.0-rc2 is a public preview, not production verified.
+Version 0.2.0-rc3 is a public preview, not production verified.
 
 ## Automated checks
 

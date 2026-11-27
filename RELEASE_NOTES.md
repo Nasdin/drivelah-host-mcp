@@ -1,10 +1,9 @@
-# 0.2.0-rc2 — Windows-first public preview
+# 0.2.0-rc3: Recurring weekday availability
 
-Download **drivelah-host-windows-amd64.zip** for most Windows PCs. Extract it and double-click Install.cmd. No development runtime or administrator access is required. Windows ARM users should choose the arm64 ZIP.
+- Publish a weekday-only default for an owned Asia/Singapore listing. The action removes Saturday and Sunday, preserves weekday hours, and does not change existing reservations or date overrides.
+- A trusted local host can record an authenticated owner's exact chat approval for calendar restrictions on one configured listing. Guest messages and removing blocks still require interactive terminal approval.
+- Preview, expiry, state revalidation, readback and uncertain-operation safeguards remain in place. Normal live writes are still disabled. The limited live check does not verify all accounts or platforms.
 
-Supports a first-run username/password window or private .env configuration. Window-entered credentials and session tokens are encrypted for the Windows user. Future starts reuse saved sign-in. Also includes a Windows x64 MCP bundle for compatible clients, six platform builds, source, tests and checksums.
+Download the Windows ZIP matching your device and run Install.cmd, or download the matching macOS/Linux binary. The Windows x64 MCP bundle is for compatible local clients. Verify the downloads using SHA256SUMS.txt. Builds are unsigned and this remains a preview, not a hosted connector.
 
-**Preview limitations:** real account authentication, live sends/calendar changes and MCP host installation are not yet verified. Normal live writes remain disabled. The UI is implemented but has not been validated on an end user's desktop. Binaries are unsigned. A local stdio-capable MCP client is required; this is not a hosted ChatGPT connector.
-
-See README for setup and VERIFICATION for acceptance gates. Never upload credentials or guest data in bug reports.
-
+See README.md, docs/ADVANCED.md and VERIFICATION.md for setup and limits. Never share credentials or guest information in bug reports.

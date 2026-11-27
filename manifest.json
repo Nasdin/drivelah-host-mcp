@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "drivelah-host-mcp",
   "display_name": "Drive lah Host (Preview)",
-  "version": "0.2.0-rc2",
-  "description": "Read-first host tools with encrypted Windows sign-in. Live integration remains unverified.",
+  "version": "0.2.0-rc3",
+  "description": "Read-first host tools with encrypted Windows sign-in. Calendar restrictions for trusted local hosts; normal live writes remain gated.",
   "author": {
     "name": "Nasdin"
   },

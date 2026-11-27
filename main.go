@@ -18,7 +18,7 @@ import (
 	"golang.org/x/term"
 )
 
-const version = "0.2.0-rc2"
+const version = "0.2.0-rc3"
 const releaseLiveWrites = false // Enable only after recorded live acceptance tests.
 
 func main() {
